@@ -7,10 +7,10 @@ import json
 
 
 # =========================
-# 可根据 DeepSeek API 修改
+# DeepSeek API Configuration
 # =========================
 DEFAULT_BASE_URL = "https://api.deepseek.com/v1/chat/completions"
-DEFAULT_MODEL = "deepseek-chat"  # 如果你有 deepseek-v4-flash 的实际模型名，在 GUI 里改
+DEFAULT_MODEL = "deepseek-chat"  # Change this if you have a specific DeepSeek v4 Flash model name.
 
 
 class DualAgentChatApp:
@@ -38,7 +38,7 @@ class DualAgentChatApp:
         right.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
 
         # -----------------
-        # Left controls
+        # Left Control Panel
         # -----------------
         ttk.Label(left, text="API 1 Key").pack(anchor="w")
         self.api1_entry = ttk.Entry(left, show="*", width=50)
@@ -58,49 +58,49 @@ class DualAgentChatApp:
         self.model_entry.insert(0, DEFAULT_MODEL)
         self.model_entry.pack(fill=tk.X, pady=3)
 
-        ttk.Label(left, text="角色 1 身份描述").pack(anchor="w", pady=(10, 0))
+        ttk.Label(left, text="Agent 1 Persona Description").pack(anchor="w", pady=(10, 0))
         self.role1_text = scrolledtext.ScrolledText(left, height=6)
         self.role1_text.insert(
             tk.END,
-            "你是 Agent 1。你冷静、理性，擅长提出计划和分析问题。"
+            "You are Agent 1. You are calm, rational, and good at proposing plans and analyzing problems."
         )
         self.role1_text.pack(fill=tk.X, pady=3)
 
-        ttk.Label(left, text="角色 2 身份描述").pack(anchor="w", pady=(10, 0))
+        ttk.Label(left, text="Agent 2 Persona Description").pack(anchor="w", pady=(10, 0))
         self.role2_text = scrolledtext.ScrolledText(left, height=6)
         self.role2_text.insert(
             tk.END,
-            "你是 Agent 2。你批判性强，擅长指出问题和提出反例。"
+            "You are Agent 2. You are critical, skeptical, and good at identifying problems and counterexamples."
         )
         self.role2_text.pack(fill=tk.X, pady=3)
 
-        ttk.Label(left, text="初始话题 / 初始消息").pack(anchor="w", pady=(10, 0))
+        ttk.Label(left, text="Initial Topic / Initial Message").pack(anchor="w", pady=(10, 0))
         self.initial_text = scrolledtext.ScrolledText(left, height=5)
         self.initial_text.insert(
             tk.END,
-            "请围绕“如何设计一个无人荒岛上的多智能体生存模拟系统”展开讨论。"
+            "Please discuss how to design a multi-agent survival simulation system on an uninhabited island."
         )
         self.initial_text.pack(fill=tk.X, pady=3)
 
-        param_frame = ttk.LabelFrame(left, text="停止条件")
+        param_frame = ttk.LabelFrame(left, text="Stop Conditions")
         param_frame.pack(fill=tk.X, pady=10)
 
-        ttk.Label(param_frame, text="运行轮数").grid(row=0, column=0, sticky="w", padx=5, pady=5)
+        ttk.Label(param_frame, text="Number of Rounds").grid(row=0, column=0, sticky="w", padx=5, pady=5)
         self.rounds_entry = ttk.Entry(param_frame, width=12)
         self.rounds_entry.insert(0, "10")
         self.rounds_entry.grid(row=0, column=1, padx=5, pady=5)
 
-        ttk.Label(param_frame, text="运行时间上限 / 分钟").grid(row=1, column=0, sticky="w", padx=5, pady=5)
+        ttk.Label(param_frame, text="Runtime Limit / Minutes").grid(row=1, column=0, sticky="w", padx=5, pady=5)
         self.time_entry = ttk.Entry(param_frame, width=12)
         self.time_entry.insert(0, "10")
         self.time_entry.grid(row=1, column=1, padx=5, pady=5)
 
-        ttk.Label(param_frame, text="总 token 上限 / k").grid(row=2, column=0, sticky="w", padx=5, pady=5)
+        ttk.Label(param_frame, text="Total Token Limit / k").grid(row=2, column=0, sticky="w", padx=5, pady=5)
         self.token_entry = ttk.Entry(param_frame, width=12)
         self.token_entry.insert(0, "50")
         self.token_entry.grid(row=2, column=1, padx=5, pady=5)
 
-        ttk.Label(param_frame, text="单次最大输出 token").grid(row=3, column=0, sticky="w", padx=5, pady=5)
+        ttk.Label(param_frame, text="Max Output Tokens per Call").grid(row=3, column=0, sticky="w", padx=5, pady=5)
         self.max_output_entry = ttk.Entry(param_frame, width=12)
         self.max_output_entry.insert(0, "800")
         self.max_output_entry.grid(row=3, column=1, padx=5, pady=5)
@@ -113,27 +113,27 @@ class DualAgentChatApp:
         btn_frame = ttk.Frame(left)
         btn_frame.pack(fill=tk.X, pady=10)
 
-        self.start_btn = ttk.Button(btn_frame, text="开始运行", command=self.start_chat)
+        self.start_btn = ttk.Button(btn_frame, text="Start", command=self.start_chat)
         self.start_btn.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 5))
 
-        self.stop_btn = ttk.Button(btn_frame, text="停止", command=self.stop_chat)
+        self.stop_btn = ttk.Button(btn_frame, text="Stop", command=self.stop_chat)
         self.stop_btn.pack(side=tk.RIGHT, expand=True, fill=tk.X, padx=(5, 0))
 
-        self.status_label = ttk.Label(left, text="状态：未运行")
+        self.status_label = ttk.Label(left, text="Status: Idle")
         self.status_label.pack(anchor="w", pady=5)
 
         # -----------------
-        # Right logs
+        # Right Log Panel
         # -----------------
         log_pane = ttk.PanedWindow(right, orient=tk.VERTICAL)
         log_pane.pack(fill=tk.BOTH, expand=True)
 
-        conv_frame = ttk.LabelFrame(log_pane, text="对话 Log")
+        conv_frame = ttk.LabelFrame(log_pane, text="Conversation Log")
         self.conversation_log = scrolledtext.ScrolledText(conv_frame, wrap=tk.WORD)
         self.conversation_log.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         log_pane.add(conv_frame, weight=3)
 
-        think_frame = ttk.LabelFrame(log_pane, text="思考 / 状态 Log")
+        think_frame = ttk.LabelFrame(log_pane, text="Thinking / Status Log")
         self.thinking_log = scrolledtext.ScrolledText(think_frame, wrap=tk.WORD)
         self.thinking_log.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         log_pane.add(think_frame, weight=1)
@@ -148,18 +148,18 @@ class DualAgentChatApp:
         self.thinking_log.see(tk.END)
 
     def set_status(self, text):
-        self.status_label.config(text=f"状态：{text}")
+        self.status_label.config(text=f"Status: {text}")
 
     def start_chat(self):
         if self.running:
-            messagebox.showinfo("提示", "程序已经在运行中。")
+            messagebox.showinfo("Notice", "The program is already running.")
             return
 
         api1 = self.api1_entry.get().strip()
         api2 = self.api2_entry.get().strip()
 
         if not api1 or not api2:
-            messagebox.showerror("错误", "请填写 API 1 和 API 2。")
+            messagebox.showerror("Error", "Please enter both API 1 Key and API 2 Key.")
             return
 
         self.stop_flag = False
@@ -175,7 +175,7 @@ class DualAgentChatApp:
 
     def stop_chat(self):
         self.stop_flag = True
-        self.log_thinking("收到停止指令，将在当前 API 调用结束后停止。")
+        self.log_thinking("Stop request received. The program will stop after the current API call finishes.")
 
     def chat_loop(self):
         try:
@@ -197,12 +197,12 @@ class DualAgentChatApp:
             start_time = time.time()
             end_time = start_time + max_minutes * 60
 
-            self.root.after(0, self.set_status, "运行中")
-            self.root.after(0, self.log_thinking, "初始化完成。")
-            self.root.after(0, self.log_thinking, f"模型：{model}")
-            self.root.after(0, self.log_thinking, f"最大轮数：{max_rounds}")
-            self.root.after(0, self.log_thinking, f"时间上限：{max_minutes} 分钟")
-            self.root.after(0, self.log_thinking, f"Token 上限：{max_total_tokens}")
+            self.root.after(0, self.set_status, "Running")
+            self.root.after(0, self.log_thinking, "Initialization completed.")
+            self.root.after(0, self.log_thinking, f"Model: {model}")
+            self.root.after(0, self.log_thinking, f"Maximum rounds: {max_rounds}")
+            self.root.after(0, self.log_thinking, f"Runtime limit: {max_minutes} minutes")
+            self.root.after(0, self.log_thinking, f"Token limit: {max_total_tokens}")
 
             current_message = initial_msg
 
@@ -214,7 +214,7 @@ class DualAgentChatApp:
             self.root.after(
                 0,
                 self.log_conversation,
-                f"【Initial Topic】\n{initial_msg}\n"
+                f"[Initial Topic]\n{initial_msg}\n"
             )
 
             for i in range(max_rounds):
@@ -222,15 +222,15 @@ class DualAgentChatApp:
                     break
 
                 if time.time() >= end_time:
-                    self.root.after(0, self.log_thinking, "达到运行时间上限，停止。")
+                    self.root.after(0, self.log_thinking, "Runtime limit reached. Stopping.")
                     break
 
                 if self.total_tokens >= max_total_tokens:
-                    self.root.after(0, self.log_thinking, "达到总 token 上限，停止。")
+                    self.root.after(0, self.log_thinking, "Total token limit reached. Stopping.")
                     break
 
-                # Agent 1 回答
-                self.root.after(0, self.log_thinking, f"Round {i + 1}: Agent 1 正在生成回复。")
+                # Agent 1 response
+                self.root.after(0, self.log_thinking, f"Round {i + 1}: Agent 1 is generating a response.")
                 reply1, usage1 = self.call_deepseek(
                     api_key=api1,
                     base_url=base_url,
@@ -243,7 +243,7 @@ class DualAgentChatApp:
                 )
 
                 if reply1 is None:
-                    self.root.after(0, self.log_thinking, "Agent 1 调用失败，停止。")
+                    self.root.after(0, self.log_thinking, "Agent 1 API call failed. Stopping.")
                     break
 
                 self.total_tokens += usage1
@@ -255,23 +255,23 @@ class DualAgentChatApp:
                 self.root.after(
                     0,
                     self.log_conversation,
-                    f"【Agent 1 / Round {i + 1}】\n{reply1}\n"
+                    f"[Agent 1 / Round {i + 1}]\n{reply1}\n"
                 )
                 self.root.after(
                     0,
                     self.log_thinking,
-                    f"Agent 1 完成。本次 token: {usage1}，累计 token: {self.total_tokens}"
+                    f"Agent 1 completed. Tokens used this call: {usage1}. Total tokens: {self.total_tokens}"
                 )
 
                 if self.stop_flag:
                     break
 
                 if self.total_tokens >= max_total_tokens:
-                    self.root.after(0, self.log_thinking, "达到总 token 上限，停止。")
+                    self.root.after(0, self.log_thinking, "Total token limit reached. Stopping.")
                     break
 
-                # Agent 2 回答
-                self.root.after(0, self.log_thinking, f"Round {i + 1}: Agent 2 正在生成回复。")
+                # Agent 2 response
+                self.root.after(0, self.log_thinking, f"Round {i + 1}: Agent 2 is generating a response.")
                 reply2, usage2 = self.call_deepseek(
                     api_key=api2,
                     base_url=base_url,
@@ -284,7 +284,7 @@ class DualAgentChatApp:
                 )
 
                 if reply2 is None:
-                    self.root.after(0, self.log_thinking, "Agent 2 调用失败，停止。")
+                    self.root.after(0, self.log_thinking, "Agent 2 API call failed. Stopping.")
                     break
 
                 self.total_tokens += usage2
@@ -296,22 +296,22 @@ class DualAgentChatApp:
                 self.root.after(
                     0,
                     self.log_conversation,
-                    f"【Agent 2 / Round {i + 1}】\n{reply2}\n"
+                    f"[Agent 2 / Round {i + 1}]\n{reply2}\n"
                 )
                 self.root.after(
                     0,
                     self.log_thinking,
-                    f"Agent 2 完成。本次 token: {usage2}，累计 token: {self.total_tokens}"
+                    f"Agent 2 completed. Tokens used this call: {usage2}. Total tokens: {self.total_tokens}"
                 )
 
                 current_message = reply2
 
-            self.root.after(0, self.log_thinking, "运行结束。")
-            self.root.after(0, self.set_status, f"已结束，累计 token: {self.total_tokens}")
+            self.root.after(0, self.log_thinking, "Run finished.")
+            self.root.after(0, self.set_status, f"Finished. Total tokens: {self.total_tokens}")
 
         except Exception as e:
-            self.root.after(0, self.log_thinking, f"程序错误：{str(e)}")
-            self.root.after(0, self.set_status, "错误")
+            self.root.after(0, self.log_thinking, f"Program error: {str(e)}")
+            self.root.after(0, self.set_status, "Error")
         finally:
             self.running = False
 
@@ -327,8 +327,10 @@ class DualAgentChatApp:
         temperature=0.8
     ):
         """
-        OpenAI-compatible Chat Completions API 调用。
-        如果 DeepSeek v4 flash 的 endpoint 或 model 名不同，只需要改 GUI 里的 Base URL / Model Name。
+        OpenAI-compatible Chat Completions API call.
+
+        If the endpoint or model name of DeepSeek v4 Flash is different,
+        you only need to change the Base URL or Model Name in the GUI.
         """
 
         messages = [
@@ -338,7 +340,7 @@ class DualAgentChatApp:
             }
         ]
 
-        # 控制上下文长度：只保留最近 12 条，避免爆 token
+        # Keep only the most recent 12 entries to control context length and token usage.
         recent_history = history[-12:]
 
         for item in recent_history:
@@ -364,9 +366,9 @@ class DualAgentChatApp:
         messages.append({
             "role": "user",
             "content": (
-                "请基于以上对话继续回应。"
-                "不要重复前文，直接推进讨论。\n\n"
-                f"上一条内容：\n{current_input}"
+                "Please continue the conversation based on the dialogue above. "
+                "Do not repeat previous content. Move the discussion forward directly.\n\n"
+                f"Previous message:\n{current_input}"
             )
         })
 
@@ -406,7 +408,7 @@ class DualAgentChatApp:
             usage = data.get("usage", {})
             total_tokens = usage.get("total_tokens")
 
-            # 如果 API 没返回 usage，则用字符数粗略估算
+            # If the API does not return usage data, estimate token usage roughly from character count.
             if total_tokens is None:
                 total_chars = sum(len(m.get("content", "")) for m in messages) + len(content)
                 total_tokens = max(1, total_chars // 2)
@@ -414,7 +416,7 @@ class DualAgentChatApp:
             return content.strip(), int(total_tokens)
 
         except Exception as e:
-            self.root.after(0, self.log_thinking, f"API 调用异常：{str(e)}")
+            self.root.after(0, self.log_thinking, f"API call exception: {str(e)}")
             return None, 0
 
 
